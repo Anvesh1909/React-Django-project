@@ -1,46 +1,77 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react';
 import api from '../api';
+import { useNavigate } from 'react-router-dom';
 
-const Login = () => {
+const Login = ({ setIsLoggedIn }) => {
+  const navigate = useNavigate();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
 
-    const [username, setUsername] = useState(null);
-    const [password, setPassword] = useState(null);
+  const login = async (e) => {
+    e.preventDefault();
 
-    const printVariables = () => {
-        console.log(username)
-        console.log(password)
+    try {
+      const response = await api.post('/api/auth/login/', { username, password });
+
+      // Store JWT tokens
+      localStorage.setItem('access_token', response.data.access);
+      localStorage.setItem('refresh_token', response.data.refresh);
+
+      // Update login state
+      setIsLoggedIn(true);
+
+      alert('Login successful!');
+      navigate('/');
+    } catch (error) {
+      console.error(error);
+      alert('Invalid credentials!');
     }
+  };
 
-    // useEffect(printVariables,[username,password])
+  return (
+    <div className="container mt-5">
+      <h2 className="text-center mb-4">Login</h2>
+      <form
+        onSubmit={login}
+        className="mx-auto p-4 border rounded shadow"
+        style={{ maxWidth: '400px' }}
+      >
+        <div className="mb-3">
+          <label htmlFor="username" className="form-label">
+            Username
+          </label>
+          <input
+            type="text"
+            id="username"
+            className="form-control"
+            placeholder="Enter username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
+          />
+        </div>
 
-    const login = () => {
-        // printVariables()
-        api.post('/api/auth/login/',{"username" : username, "password" : password})
-        .then((response) => {
-            // console.log(response.data);
-            localStorage.setItem('token', response.data.access);
-            localStorage.setItem('refreshToken', response.data.refresh);
-            setUsername('')
-            setPassword('')
-        })
-        .catch((error) => {
-            console.log(error)
-        })
-    }
+        <div className="mb-3">
+          <label htmlFor="password" className="form-label">
+            Password
+          </label>
+          <input
+            type="password"
+            id="password"
+            className="form-control"
+            placeholder="Enter password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
-    return (
-        <>  
-            <div>
-                <label htmlFor="username">Username : </label>
-                <input type="text" id='username' placeholder='Enter username' onChange={ e => setUsername(e.target.value) }/> 
-            </div>
-            <div>
-                <label htmlFor="password">Password : </label>
-                <input type="password" id='password' placeholder='Enter password' onChange={ e => setPassword(e.target.value) }/>
-            </div>
-            <button onClick={login}>Login</button>
-        </>
-    )
-}
+        <button type="submit" className="btn btn-primary w-100">
+          Login
+        </button>
+      </form>
+    </div>
+  );
+};
 
-export default Login
+export default Login;
