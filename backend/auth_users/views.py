@@ -20,9 +20,8 @@ class SignUpView(APIView):
                 "data" : serializer.data
             }, status = status.HTTP_201_CREATED)
         except ValidationError as e:
-            print(e)
             return Response({
                 "message" : "Something went wrong",
-                # "error" : e.error_message
+                "error" : serializer.errors
             }, status = status.HTTP_400_BAD_REQUEST)
         

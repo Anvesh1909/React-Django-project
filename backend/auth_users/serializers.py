@@ -12,12 +12,16 @@ class UserSerializer(serializers.ModelSerializer):
         write_only_fields = ('password',)
         read_only_fields = ('id',)
 
-
-    def create(self, validated_data):
-
-        user = User.objects.filter(username = validated_data['username'])
+    def validate(self, data):
+        user = User.objects.filter(username = data['username'])
         if user:
             raise ValidationError("username already exists")
+        password = data['password']
+        if len(password) < 8:
+            raise ValidationError("password shoulbe be minimum 8 charecters")
+        return data
+
+    def create(self, validated_data):
 
         user = User.objects.create(
             username=validated_data['username'],
